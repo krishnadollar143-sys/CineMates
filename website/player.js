@@ -1,0 +1,8 @@
+const params=new URLSearchParams(location.search),video=document.querySelector('#player'),title=params.get('title')||'CineMates Player',source=params.get('src')||'';
+document.querySelector('#playerTitle').textContent=title;
+const note=document.querySelector('#playerNote');
+if(source){try{const u=new URL(source);if(!['http:','https:'].includes(u.protocol))throw Error();video.src=u.href;note.textContent='Video source loaded. If playback is blocked, use a source that supports direct browser playback.';}catch{note.textContent='That video URL is invalid. Use a direct HTTPS or HTTP video URL.';}}
+else note.textContent='No video source was provided. Open a room or paste a direct video URL in a shared room.';
+let subtitleUrl='';document.querySelector('#subtitle').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(file.size>2*1024*1024||!file.name.toLowerCase().endsWith('.vtt')){note.textContent='Please choose a WebVTT (.vtt) subtitle file under 2 MB.';e.target.value='';return;}if(subtitleUrl)URL.revokeObjectURL(subtitleUrl);subtitleUrl=URL.createObjectURL(file);video.querySelectorAll('track').forEach(t=>t.remove());const track=document.createElement('track');track.kind='subtitles';track.label='Local subtitles';track.srclang='en';track.src=subtitleUrl;track.default=true;video.append(track);});
+document.querySelector('#clearSubtitle').onclick=()=>{video.querySelectorAll('track').forEach(t=>t.remove());if(subtitleUrl)URL.revokeObjectURL(subtitleUrl);subtitleUrl='';document.querySelector('#subtitle').value='';};
+document.querySelector('#roomButton').onclick=()=>location.href='/#together';
