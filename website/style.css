@@ -5,3 +5,5 @@
 @media(max-width:760px){.header-tools{margin-left:auto}.discover-tools{width:100%;align-items:stretch;flex-direction:column}.discover-tools>select{width:100%}.header-tools select{max-width:115px;padding:9px}.player-controls select{max-width:100%}}
 
 .provider-availability{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.provider-availability h3{font:600 20px "Space Grotesk";margin:0 0 12px}.provider-group{margin:12px 0}.provider-group p{margin:5px 0}.provider-availability a{color:#c49bff;text-decoration:underline}
+
+.credits{font-size:12px;color:#aaa1b9}.credits summary{cursor:pointer;color:#c49bff}.credits p{margin:8px 0}.credits a{color:#c49bff}
