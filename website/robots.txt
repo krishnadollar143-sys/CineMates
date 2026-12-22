@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://YOUR-DOMAIN.example/sitemap.xml
+Disallow: /api/
+Sitemap: https://cinemates-oam7.onrender.com/sitemap.xml
