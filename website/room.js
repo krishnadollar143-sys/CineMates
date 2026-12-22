@@ -1,0 +1,11 @@
+const p=new URLSearchParams(location.search),code=p.get("code")||"",name=p.get("name")||"Guest",video=document.querySelector("#video");let last=0,source="";
+document.querySelector("#code").textContent=code;
+document.querySelector("#copy").onclick=()=>navigator.clipboard.writeText(code);
+async function post(path,data){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,nickname:name,...data})});const d=await r.json();if(!r.ok)throw Error(d.error||"Request failed");return d}
+async function sendChat(){const input=document.querySelector("#message"),message=input.value.trim();if(!message)return;try{await post("/api/chat",{message});input.value="";}catch(e){document.querySelector("#roomStatus").textContent=e.message}}
+document.querySelector("#send").onclick=sendChat;document.querySelector("#message").addEventListener("keydown",e=>{if(e.key==="Enter")sendChat()});
+document.querySelector("#load").onclick=async()=>{source=document.querySelector("#source").value.trim();if(!source)return;video.src=source;document.querySelector("#roomTitle").textContent="Shared video";await post("/api/playback",{source,title:"Shared video",time:0,paused:true})};
+let applying=false;
+for(const eventName of ["play","pause","seeked"]){video.addEventListener(eventName,async()=>{if(applying||!source)return;try{await post("/api/playback",{source,title:"Shared video",time:video.currentTime,paused:video.paused})}catch{}})}
+async function poll(){try{const d=await fetch(`/api/events?code=${encodeURIComponent(code)}&since=${last}`).then(r=>r.json());if(d.error)throw Error(d.error);for(const e of d.events||[]){last=Math.max(last,e.id);if(e.type==="chat"){const el=document.createElement("p");el.textContent=`${e.nickname}: ${e.message}`;document.querySelector("#messages").append(el)}else if(e.type==="playback"&&e.nickname!==name){if(e.source&&e.source!==source){source=e.source;video.src=source}if(source){applying=true;if(Math.abs(video.currentTime-e.time)>2)video.currentTime=e.time;if(e.paused)video.pause();else video.play().catch(()=>{});setTimeout(()=>applying=false,500)}}}document.querySelector("#roomStatus").textContent="Connected · share this code with friends"}catch(e){document.querySelector("#roomStatus").textContent=e.message}setTimeout(poll,1200)}
+poll();
