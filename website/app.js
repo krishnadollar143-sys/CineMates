@@ -38,6 +38,13 @@ $("#watchlistToggle").onclick=()=>{$("#watchlistPanel").classList.toggle("hidden
 $("#continueToggle").onclick=()=>{$("#continuePanel").classList.toggle("hidden");renderContinue()};
 let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});$("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}};
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
-applyUiLanguage();renderFavorites();renderContinue();loadCategory("trending");findFreeFilms("public domain film");
+applyUiLanguage();renderFavorites();renderContinue();loadCategory("trending");findFreeFilms("public domain film");loadOfficialMovies();
 
+async function loadOfficialMovies(){
+ const out=$("#officialMovieResults"),state=$("#officialMovieStatus");if(!out||!state)return;
+ try{const data=await api("/api/official-catalog"),items=data.results||[];
+ out.innerHTML=items.map(x=>'<article class="free-item"><img loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px" src="'+esc(x.thumbnail)+'" alt=""><b>'+esc(x.title)+'</b><p class="muted">Official channel · '+esc(x.channel)+'</p><a class="button" href="/player.html?title='+encodeURIComponent(x.title)+'&yt='+encodeURIComponent(x.id)+'">Play inside CineMates</a> <a target="_blank" rel="noopener" href="'+esc(x.url)+'">YouTube ↗</a></article>').join("")||"<p>No full-movie uploads found in the official feeds.</p>";
+ state.textContent=items.length+" official uploads found. Player checks embedding availability when opened.";
+ }catch(e){state.textContent="Official movie catalogue unavailable: "+e.message;out.innerHTML=""}
+}
 async function loadOpenMovies(){const out=$("#openMovieResults");if(!out)return;out.innerHTML="<p>Loading openly licensed films…</p>";try{const d=await api("/api/open-movies");out.innerHTML=(d.results||[]).map(x=>'<article class="free-item"><b>'+esc(x.title)+'</b><p>'+esc(x.license)+' · '+esc(x.artist||"Creator credit listed on source page")+'</p><p><a target="_blank" rel="noopener" href="'+esc(x.pageUrl)+'">Licence & source details ↗</a></p><a class="button" href="/player.html?title='+encodeURIComponent(x.title)+'&src='+encodeURIComponent(x.url)+'&credit='+encodeURIComponent(x.artist)+'&license='+encodeURIComponent(x.license)+'&licenseUrl='+encodeURIComponent(x.licenseUrl)+'&source='+encodeURIComponent(x.pageUrl)+'">Play in CineMates</a></article>').join("")||"<p>No verified video files were returned by this source today.</p>"}catch(e){out.textContent=e.message}}
