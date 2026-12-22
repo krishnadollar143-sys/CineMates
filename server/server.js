@@ -39,7 +39,8 @@ const server = http.createServer(async (req,res) => {
     if (u.pathname === "/api/health") return send(res,200,{ok:true,service:"CineMates"});
     const siteUrl = String(process.env.SITE_URL || "").replace(/\/$/, "");
     if (u.pathname === "/robots.txt") {
-      const body = `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${siteUrl}/sitemap.xml\n`;
+      const base = siteUrl || `https://${u.headers.host || "localhost"}`;
+      const body = `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${base}/sitemap.xml\n`;
       return send(res,200,body,"text/plain; charset=utf-8");
     }
     if (u.pathname === "/sitemap.xml") {
