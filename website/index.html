@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#100b20"><meta name="robots" content="index,follow"><link rel="canonical" href="https://cinemates.example/"><meta property="og:title" content="CineMates — Watch Together"><meta property="og:description" content="Discover movies, anime and series, and watch together with friends."><meta name="description" content="Discover movies, anime and series, and watch together with friends on CineMates.">
+<meta name="theme-color" content="#100b20"><meta name="robots" content="index,follow"><link rel="canonical" href="https://cinemates-oam7.onrender.com/"><meta property="og:title" content="CineMates — Watch Together"><meta property="og:description" content="Discover movies, anime and series, and watch together with friends."><meta name="description" content="Discover movies, anime and series, and watch together with friends on CineMates.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
 <title>CineMates — Watch Together</title>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#"><span>◈</span> CineMates</a>
 <nav><a href="#discover">Discover</a><a href="#free">Free films</a><a href="#together">Watch Together</a></nav>
-<button id="installBtn" class="quiet" hidden>Install app</button></header>
+<div class="header-tools"><label class="sr-only" for="uiLanguage">Website language</label><select id="uiLanguage" aria-label="Website language"><option value="en">English</option><option value="hi">हिन्दी</option></select><button id="installBtn" class="quiet" hidden>Install app</button></div></header>
 <main>
 <section class="hero"><div class="hero-copy"><p class="eyebrow">YOUR MOVIE. YOUR PEOPLE.</p><h1>Good stories.<br><em>Better together.</em></h1><p class="hero-sub">Find your next favourite film, explore series and animation, then bring your people into the room.</p><a class="button" href="#discover">Explore titles <span>↗</span></a></div><div class="hero-art" aria-hidden="true"><div class="poster poster-a">CINEMA<br>AFTER DARK</div><div class="poster poster-b">STORIES<br>CONNECT US</div><div class="orb"></div></div></section>
-<section id="discover" class="section"><div class="section-head"><div><p class="eyebrow">THE COLLECTION</p><h2>Find something to watch</h2></div><form id="searchForm" class="search"><input id="query" placeholder="Search movies, anime, series…" autocomplete="off"><button class="button">Search</button></form></div>
+<section id="discover" class="section"><div class="section-head"><div><p class="eyebrow">THE COLLECTION</p><h2>Find something to watch</h2></div><div class="discover-tools"><label class="sr-only" for="movieLanguage">Movie language</label><select id="movieLanguage" aria-label="Filter by movie language"><option value="">All languages</option><option value="hi">Hindi</option><option value="en">English</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="ml">Malayalam</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option><option value="fr">French</option><option value="es">Spanish</option></select><form id="searchForm" class="search"><input id="query" placeholder="Search movies, anime, series…" autocomplete="off"><button class="button">Search</button></form></div></div>
 <div class="chips"><button data-genre="28">Action</button><button data-genre="35">Comedy</button><button data-genre="27">Horror</button><button data-genre="10749">Romance</button><button data-genre="878">Sci-Fi</button><button data-genre="16">Animation</button><button id="trendingBtn" class="active">Trending</button></div>
 <div id="status" class="status">Loading trending titles…</div><div id="catalog" class="catalog"></div></section>
 <section id="details" class="details hidden"></section>
