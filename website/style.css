@@ -12,3 +12,5 @@
 @media(max-width:760px){.personal-heading{align-items:stretch;flex-direction:column}.personal-heading>div{display:flex;gap:8px}.personal-heading button{flex:1}.saved-title{max-width:100%;width:100%}}
 
 .season-list select{background:#171224;border:1px solid var(--line);color:#eee;padding:10px;border-radius:8px}.episode-row{padding:12px 0;border-bottom:1px solid var(--line)}.episode-row small{display:block;color:var(--muted);margin-top:4px}.episode-row p{margin:6px 0}
+
+.load-more-wrap{text-align:center;margin:28px 0}.load-more-wrap button{min-width:150px}
