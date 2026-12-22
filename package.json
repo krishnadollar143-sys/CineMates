@@ -8,7 +8,8 @@
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
     "check": "node --check server/server.js && node --check website/app.js && node --check website/player.js && node --check website/room.js",
-    "start:windows": "start-windows.bat"
+    "start:windows": "start-windows.bat",
+    "postinstall": "npm run check"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
