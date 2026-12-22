@@ -1,0 +1,20 @@
+{
+  "name": "cinemates",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CineMates watch-together discovery web app",
+  "scripts": {
+    "start": "node server/server.js",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "check": "node --check server/server.js && node --check website/app.js && node --check website/player.js && node --check website/room.js",
+    "start:windows": "start-windows.bat"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
