@@ -50,10 +50,10 @@ const server = http.createServer(async (req,res) => {
     if (u.pathname === "/api/search") {
       const q = u.searchParams.get("q") || "";
       if (!q.trim()) return send(res,400,{error:"Enter a title to search."});
-      return send(res,200,await tmdb("/search/multi?include_adult=false&language=en-US&page=1&query="+encodeURIComponent(q)));
+      const language = u.searchParams.get("language") === "hi-IN" ? "hi-IN" : "en-US";\n      const original = u.searchParams.get("original_language") || "";\n      const data = await tmdb("/search/multi?include_adult=false&language="+language+"&page=1&query="+encodeURIComponent(q));\n      if (original) data.results = (data.results || []).filter(x => x.original_language === original);\n      return send(res,200,data);
     }
-    if (u.pathname === "/api/trending") return send(res,200,await tmdb("/trending/all/week?language=en-US"));
-    if (u.pathname === "/api/genre") return send(res,200,await tmdb("/discover/movie?include_adult=false&language=en-US&sort_by=popularity.desc&with_genres="+encodeURIComponent(u.searchParams.get("id")||"")));
+    if (u.pathname === "/api/trending") { const language = u.searchParams.get("language") === "hi-IN" ? "hi-IN" : "en-US"; return send(res,200,await tmdb("/trending/all/week?language="+language)); }
+    if (u.pathname === "/api/genre") { const language = u.searchParams.get("language") === "hi-IN" ? "hi-IN" : "en-US"; const original = u.searchParams.get("original_language") || ""; return send(res,200,await tmdb("/discover/movie?include_adult=false&language="+language+"&sort_by=popularity.desc&with_genres="+encodeURIComponent(u.searchParams.get("id")||"")+(original?"&with_original_language="+encodeURIComponent(original):""))); }
     if (u.pathname === "/api/details") {
       const kind = u.searchParams.get("kind") === "tv" ? "tv" : "movie";
       const id = encodeURIComponent(u.searchParams.get("id") || "");
