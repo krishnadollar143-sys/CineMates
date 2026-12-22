@@ -86,8 +86,16 @@ const server = http.createServer(async (req,res) => {
         const suffix = type === "popular" ? "popular" : "top_rated";
         const [m,t] = await Promise.all([tmdb("/movie/"+suffix+"?language="+language+"&page="+page),tmdb("/tv/"+suffix+"?language="+language+"&page="+page)]);
         data = {...m,results:[...(m.results||[]).map(x=>({...x,media_type:"movie"})),...(t.results||[]).map(x=>({...x,media_type:"tv"}))].sort((a,b)=>type==="popular"?(b.popularity||0)-(a.popularity||0):(b.vote_average||0)-(a.vote_average||0))};
-      } else if (["movie","tv","anime","animation","documentary"].includes(type)) {
-        const paths = type === "movie" ? ["/discover/movie?"+base+lang] : type === "tv" ? ["/discover/tv?"+base+lang] : type === "anime" ? ["/discover/tv?"+base+"&with_genres=16&with_original_language=ja"] : type === "animation" ? ["/discover/movie?"+base+"&with_genres=16"+lang,"/discover/tv?"+base+"&with_genres=16"+lang] : ["/discover/movie?"+base+"&with_genres=99"+lang,"/discover/tv?"+base+"&with_genres=99"+lang];
+      } else if (["movie","tv","anime","animation","documentary","hollywood","bollywood","south","cartoons"].includes(type)) {
+        let paths;
+        if (type === "movie") paths=["/discover/movie?"+base+lang];
+        else if (type === "tv") paths=["/discover/tv?"+base+lang];
+        else if (type === "anime") paths=["/discover/tv?"+base+"&with_genres=16&with_original_language=ja","/discover/movie?"+base+"&with_genres=16&with_original_language=ja"];
+        else if (type === "animation" || type === "cartoons") paths=["/discover/movie?"+base+"&with_genres=16"+lang,"/discover/tv?"+base+"&with_genres=16"+lang];
+        else if (type === "documentary") paths=["/discover/movie?"+base+"&with_genres=99"+lang,"/discover/tv?"+base+"&with_genres=99"+lang];
+        else if (type === "hollywood") paths=["/discover/movie?"+base+"&with_original_language=en","/discover/tv?"+base+"&with_original_language=en"];
+        else if (type === "bollywood") paths=["/discover/movie?"+base+"&with_original_language=hi","/discover/tv?"+base+"&with_original_language=hi"];
+        else paths=["ta","te","ml","kn"].flatMap(code=>["/discover/movie?"+base+"&with_original_language="+code,"/discover/tv?"+base+"&with_original_language="+code]);
         const responses = await Promise.all(paths.map(p=>tmdb(p)));
         data = {...(responses[0]||{}),results:responses.flatMap((x,i)=>(x.results||[]).map(v=>({...v,media_type:paths[i].includes("/tv?")?"tv":"movie"}))).sort((a,b)=>(b.popularity||0)-(a.popularity||0))};
       } else return send(res,400,{error:"Unsupported discovery category."});
