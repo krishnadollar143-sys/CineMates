@@ -16,14 +16,22 @@ const WEB = path.join(ROOT, "website");
 const PORT = Number(process.env.PORT || 8787);
 const TOKEN = process.env.TMDB_BEARER_TOKEN || "";
 const rooms = new Map();
+const rateLimits = new Map();
+function allowRate(req, route, limit=60) {
+  const now=Date.now(), ip=String(req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown").split(",")[0].trim(), key=ip+":"+route;
+  const record=rateLimits.get(key);
+  if(!record||now-record.start>60000){rateLimits.set(key,{start:now,count:1});return true;}
+  if(record.count>=limit)return false;
+  record.count++;return true;
+}
 const mime = {".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8",".png":"image/png",".jpg":"image/jpeg",".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".txt":"text/plain; charset=utf-8",".xml":"application/xml; charset=utf-8"};
 
 function send(res, status, data, type="application/json; charset=utf-8") {
-  res.writeHead(status, {"Content-Type":type,"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});
+  res.writeHead(status, {"Content-Type":type,"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","X-Frame-Options":"SAMEORIGIN","Permissions-Policy":"camera=(), microphone=(), geolocation=()"});
   res.end(typeof data === "string" ? data : JSON.stringify(data));
 }
 function code() { return crypto.randomBytes(3).toString("hex").toUpperCase(); }
-function roomFor(c) { return rooms.get(String(c || "").toUpperCase()); }
+function roomFor(c) { const key=String(c||"").toUpperCase(),room=rooms.get(key);if(room&&Date.now()-room.created>12*60*60*1000){rooms.delete(key);return null;}return room; }
 async function tmdb(pathname) {
   if (!TOKEN || TOKEN.includes("PASTE_")) throw new Error("TMDB token is not configured on the server.");
   const r = await fetch("https://api.themoviedb.org/3" + pathname, {
@@ -141,9 +149,13 @@ const server = http.createServer(async (req,res) => {
       return send(res,200,{identifier,title:data.metadata?.title||identifier,licenseurl:data.metadata?.licenseurl||data.metadata?.rights||"",files});
     }
     if (req.method === "POST" && ["/api/rooms","/api/join","/api/chat","/api/playback"].includes(u.pathname)) {
+      const limit=u.pathname==="/api/chat"?30:u.pathname==="/api/playback"?100:20;
+      if(!allowRate(req,u.pathname,limit))return send(res,429,{error:"Too many requests. Please wait a moment."});
       let raw=""; for await (const chunk of req) { raw += chunk; if(raw.length > 12000) return send(res,413,{error:"Request too large."}); }
       const b = JSON.parse(raw || "{}");
       if (u.pathname === "/api/rooms") {
+        for(const [key,value] of rooms)if(Date.now()-value.created>12*60*60*1000)rooms.delete(key);
+        if(rooms.size>=1000)return send(res,503,{error:"Room capacity is temporarily full. Try again later."});
         let c=code(); while(rooms.has(c)) c=code();
         rooms.set(c,{events:[],seq:1,created:Date.now()});
         return send(res,200,{code:c});
@@ -165,6 +177,7 @@ const server = http.createServer(async (req,res) => {
       return send(res,200,{ok:true,id:ev.id});
     }
     if (u.pathname === "/api/events") {
+      if(!allowRate(req,"/api/events",120))return send(res,429,{error:"Room polling limit reached. Please wait."});
       const room=roomFor(u.searchParams.get("code"));
       if(!room) return send(res,404,{error:"Room not found."});
       const since=Number(u.searchParams.get("since")||0);
@@ -176,7 +189,7 @@ const server = http.createServer(async (req,res) => {
     if (!target.startsWith(WEB + path.sep) && target !== path.join(WEB,"index.html")) return send(res,403,"Forbidden","text/plain");
     fs.readFile(target,(err,buf)=>{
       if(err) return send(res,404,"Not found","text/plain; charset=utf-8");
-      res.writeHead(200,{"Content-Type":mime[path.extname(target)]||"application/octet-stream","X-Content-Type-Options":"nosniff"});
+      res.writeHead(200,{"Content-Type":mime[path.extname(target)]||"application/octet-stream","X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","X-Frame-Options":"SAMEORIGIN","Permissions-Policy":"camera=(), microphone=(), geolocation=()"});
       res.end(buf);
     });
   } catch(e) { send(res,500,{error:e.message || "Server error"}); }
