@@ -30,6 +30,8 @@ async function roomRequest(path,data){const r=await fetch(path,{method:"POST",he
 $("#createRoom").onclick=async()=>{const m=$("#roomMessage");m.textContent="Creating…";try{const d=await roomRequest("/api/rooms",{});location.href="room.html?code="+d.code+"&name="+encodeURIComponent($("#nickname").value||"Guest")}catch(e){m.textContent=e.message}};
 $("#joinRoom").onclick=async()=>{const c=$("#roomCode").value.trim().toUpperCase();if(!c)return;try{await roomRequest("/api/join",{code:c});location.href="room.html?code="+c+"&name="+encodeURIComponent($("#nickname").value||"Guest")}catch(e){$("#roomMessage").textContent=e.message}};
 $("#watchlist").addEventListener("click",e=>{const b=e.target.closest("[data-open-id]");if(b)openDetails(b.dataset.openId,b.dataset.openKind)});
+const nicknameInput=$("#nickname");if(nicknameInput){nicknameInput.value=localStorage.getItem("cm_nickname")||"";nicknameInput.addEventListener("input",()=>localStorage.setItem("cm_nickname",nicknameInput.value.slice(0,24)))}
+$("#loadMore")?.addEventListener("click",()=>loadCategory(activeCategory,true));
 $("#watchlistToggle").onclick=()=>{$("#watchlistPanel").classList.toggle("hidden");renderFavorites()};
 $("#continueToggle").onclick=()=>{$("#continuePanel").classList.toggle("hidden");renderContinue()};
 let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});$("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null}};
