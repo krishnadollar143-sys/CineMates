@@ -83,7 +83,7 @@ const server = http.createServer(async (req,res) => {
     if (u.pathname === "/api/details") {
       const kind = u.searchParams.get("kind") === "tv" ? "tv" : "movie";
       const rawId = String(u.searchParams.get("id") || "");
-      if (!/^\\d{1,12}$/.test(rawId)) return send(res,400,{error:"A valid title ID is required."});
+      if (!/^\d{1,12}$/.test(rawId)) return send(res,400,{error:"A valid title ID is required."});
       const id = rawId;
       const [d,v] = await Promise.all([
         tmdb(`/${kind}/${id}?append_to_response=credits&language=en-US`),
@@ -95,7 +95,7 @@ const server = http.createServer(async (req,res) => {
       const kind = u.searchParams.get("kind") === "tv" ? "tv" : "movie";
       const id = String(u.searchParams.get("id") || "");
       const region = String(u.searchParams.get("region") || "IN").toUpperCase();
-      if (!/^\\d{1,12}$/.test(id)) return send(res,400,{error:"A valid title ID is required."});
+      if (!/^\d{1,12}$/.test(id)) return send(res,400,{error:"A valid title ID is required."});
       if (!/^[A-Z]{2}$/.test(region)) return send(res,400,{error:"Invalid region code."});
       const data = await tmdb(`/${kind}/${id}/watch/providers`);
       const availability = data.results?.[region] || null;
