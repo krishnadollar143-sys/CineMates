@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cinemates
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TMDB_BEARER_TOKEN
+        sync: false
+      - key: SITE_URL
+        sync: false
