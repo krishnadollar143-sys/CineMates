@@ -113,8 +113,14 @@ const server = http.createServer(async (req,res) => {
       const response=await fetch(apiUrl,{headers:{"User-Agent":"CineMates/1.0 (open movie discovery)","Accept":"application/json"}});
       if(!response.ok) throw new Error("Open movie catalogue is temporarily unavailable.");
       const payload=await response.json();
-      const allowed=/^(CC BY 3\\.0|CC BY-SA 3\\.0|CC BY 4\\.0|CC BY-SA 4\\.0|CC0)$/i;
-      const results=Object.values(payload.query?.pages||{}).map(page=>{const info=page.imageinfo?.[0];if(!info)return null;const meta=info.extmetadata||{},license=String(meta.LicenseShortName?.value||"").replace(/<[^>]*>/g,"").trim(),artist=String(meta.Artist?.value||"").replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim(),url=info.url||"";if(!/\\.(webm|ogv|mp4)$/i.test(url)||!allowed.test(license))return null;return {title:page.title.replace(/^File:/,""),url,pageUrl:info.descriptionurl||"",license,licenseUrl:meta.LicenseUrl?.value||"",artist};}).filter(Boolean);
+      const allowed=["CC BY 3.0","CC BY-SA 3.0","CC BY 4.0","CC BY-SA 4.0","CC0"];
+      const results=Object.values(payload.query?.pages||{}).map(page=>{
+        const info=page.imageinfo?.[0]; if(!info)return null;
+        const meta=info.extmetadata||{}, license=String(meta.LicenseShortName?.value||"").replace(/<[^>]*>/g,"").trim();
+        const artist=String(meta.Artist?.value||"").replace(/<[^>]*>/g," ").trim().replaceAll("  "," "), url=info.url||"";
+        if(!allowed.includes(license)||!(url.toLowerCase().endsWith(".webm")||url.toLowerCase().endsWith(".ogv")||url.toLowerCase().endsWith(".mp4")))return null;
+        return {title:page.title.replace(/^File:/,""),url,pageUrl:info.descriptionurl||"",license,licenseUrl:meta.LicenseUrl?.value||"",artist};
+      }).filter(Boolean);
       return send(res,200,{results,source:"Wikimedia Commons Blender movies category",notice:"Only files with recognized Creative Commons metadata are listed. Verify the file page and follow attribution/share-alike terms."});
     }
     if (u.pathname === "/api/free-films") {
