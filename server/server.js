@@ -56,6 +56,26 @@ const server = http.createServer(async (req,res) => {
       const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>${base}/player.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url></urlset>`;
       return send(res,200,body,"application/xml; charset=utf-8");
     }
+    if (u.pathname === "/api/official-catalog") {
+      const channels = [
+        {id:"UCBOmfqgTZi7yDp4-3Lr_3lA",name:"Shemaroo Movies"},
+        {id:"UCOF23vGxkbhN4wl7ROrgXsA",name:"Goldmines Bollywood"}
+      ];
+      const decodeXml = value => String(value||"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+      const feeds = await Promise.allSettled(channels.map(async channel => {
+        const response = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id="+channel.id,{headers:{"User-Agent":"CineMates/1.0","Accept":"application/atom+xml"},signal:AbortSignal.timeout(9000)});
+        if(!response.ok) throw new Error("Official channel feed unavailable");
+        const xml = await response.text();
+        const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(match => {
+          const block=match[1], id=block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1], rawTitle=block.match(/<title>([\s\S]*?)<\/title>/)?.[1]||"";
+          return id?{id,title:decodeXml(rawTitle),channel:channel.name,url:"https://www.youtube.com/watch?v="+id,thumbnail:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"}:null;
+        }).filter(Boolean);
+        return entries.filter(v=>/\b(full movie|full film|full hindi movie|full length movie|full length film)\b/i.test(v.title));
+      }));
+      const results=feeds.flatMap(f=>f.status==="fulfilled"?f.value:[]);
+      const unique=[...new Map(results.map(v=>[v.id,v])).values()].slice(0,36);
+      return send(res,200,{results:unique,channels:channels.map(c=>c.name),notice:"Videos are listed from verified studio/distributor channels. Individual videos may restrict embedding or change availability; the official player reports playback errors."});
+    }
     if (u.pathname === "/api/discover") {
       const type = String(u.searchParams.get("type") || "trending");
       const language = u.searchParams.get("language") === "hi-IN" ? "hi-IN" : "en-US";
