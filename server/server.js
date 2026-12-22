@@ -66,7 +66,10 @@ const server = http.createServer(async (req,res) => {
       const lang = safeOriginal ? "&with_original_language="+safeOriginal : "";
       let data;
       if (type === "trending") data = await tmdb("/trending/all/week?language="+language+"&page="+page);
-      else if (type === "popular" || type === "top_rated") {
+      else if (type === "latest") {
+        const [m,t] = await Promise.all([tmdb("/movie/now_playing?language="+language+"&page="+page),tmdb("/tv/on_the_air?language="+language+"&page="+page)]);
+        data = {...m,results:[...(m.results||[]).map(x=>({...x,media_type:"movie"})),...(t.results||[]).map(x=>({...x,media_type:"tv"}))].sort((a,b)=>String(b.release_date||b.first_air_date||"").localeCompare(String(a.release_date||a.first_air_date||"")))};
+      } else if (type === "popular" || type === "top_rated") {
         const suffix = type === "popular" ? "popular" : "top_rated";
         const [m,t] = await Promise.all([tmdb("/movie/"+suffix+"?language="+language+"&page="+page),tmdb("/tv/"+suffix+"?language="+language+"&page="+page)]);
         data = {...m,results:[...(m.results||[]).map(x=>({...x,media_type:"movie"})),...(t.results||[]).map(x=>({...x,media_type:"tv"}))].sort((a,b)=>type==="popular"?(b.popularity||0)-(a.popularity||0):(b.vote_average||0)-(a.vote_average||0))};
@@ -75,7 +78,7 @@ const server = http.createServer(async (req,res) => {
         const responses = await Promise.all(paths.map(p=>tmdb(p)));
         data = {...(responses[0]||{}),results:responses.flatMap((x,i)=>(x.results||[]).map(v=>({...v,media_type:paths[i].includes("/tv?")?"tv":"movie"}))).sort((a,b)=>(b.popularity||0)-(a.popularity||0))};
       } else return send(res,400,{error:"Unsupported discovery category."});
-      if (safeOriginal && ["popular","top_rated","trending"].includes(type)) data.results=(data.results||[]).filter(x=>x.original_language===safeOriginal);
+      if (safeOriginal && ["popular","top_rated","trending","latest"].includes(type)) data.results=(data.results||[]).filter(x=>x.original_language===safeOriginal);
       return send(res,200,data);
     }
     if (u.pathname === "/api/search") {
@@ -99,6 +102,12 @@ const server = http.createServer(async (req,res) => {
         tmdb(`/${kind}/${id}/videos?language=en-US`)
       ]);
       return send(res,200,{...d,videos:v.results || []});
+    }
+    if (u.pathname === "/api/recommendations") {
+      const id=String(u.searchParams.get("id")||""),kind=u.searchParams.get("kind")==="tv"?"tv":"movie";
+      if(!/^\d{1,12}$/.test(id))return send(res,400,{error:"A valid title ID is required."});
+      const language=u.searchParams.get("language")==="hi-IN"?"hi-IN":"en-US";
+      return send(res,200,await tmdb("/"+kind+"/"+id+"/recommendations?language="+language+"&page=1"));
     }
     if (u.pathname === "/api/season") {
       const id=String(u.searchParams.get("id")||""), season=String(u.searchParams.get("season")||"");
