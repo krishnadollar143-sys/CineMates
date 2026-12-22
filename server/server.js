@@ -107,6 +107,16 @@ const server = http.createServer(async (req,res) => {
       const availability = data.results?.[region] || null;
       return send(res,200,{region,availability,source:"TMDB watch-provider data powered by JustWatch",attribution:"Streaming availability data by JustWatch via TMDB. Availability can change; confirm on the provider's site."});
     }
+    if (u.pathname === "/api/open-movies") {
+      const apiUrl=new URL("https://commons.wikimedia.org/w/api.php");
+      for (const [k,v] of Object.entries({action:"query",generator:"categorymembers",gcmtitle:"Category:Blender_movies",gcmtype:"file",gcmlimit:"50",prop:"imageinfo",iiprop:"url|extmetadata",format:"json"})) apiUrl.searchParams.set(k,v);
+      const response=await fetch(apiUrl,{headers:{"User-Agent":"CineMates/1.0 (open movie discovery)","Accept":"application/json"}});
+      if(!response.ok) throw new Error("Open movie catalogue is temporarily unavailable.");
+      const payload=await response.json();
+      const allowed=/^(CC BY 3\\.0|CC BY-SA 3\\.0|CC BY 4\\.0|CC BY-SA 4\\.0|CC0)$/i;
+      const results=Object.values(payload.query?.pages||{}).map(page=>{const info=page.imageinfo?.[0];if(!info)return null;const meta=info.extmetadata||{},license=String(meta.LicenseShortName?.value||"").replace(/<[^>]*>/g,"").trim(),artist=String(meta.Artist?.value||"").replace(/<[^>]*>/g," ").replace(/\\s+/g," ").trim(),url=info.url||"";if(!/\\.(webm|ogv|mp4)$/i.test(url)||!allowed.test(license))return null;return {title:page.title.replace(/^File:/,""),url,pageUrl:info.descriptionurl||"",license,licenseUrl:meta.LicenseUrl?.value||"",artist};}).filter(Boolean);
+      return send(res,200,{results,source:"Wikimedia Commons Blender movies category",notice:"Only files with recognized Creative Commons metadata are listed. Verify the file page and follow attribution/share-alike terms."});
+    }
     if (u.pathname === "/api/free-films") {
       const q = encodeURIComponent((u.searchParams.get("q") || "public domain film").slice(0,120));
       const ar = await fetch(`https://archive.org/advancedsearch.php?q=${q}+AND+mediatype%3Amovies&fl%5B%5D=identifier&fl%5B%5D=title&rows=24&page=1&output=json`);
