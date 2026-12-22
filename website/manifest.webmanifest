@@ -1,1 +1,17 @@
-{"name":"CineMates","short_name":"CineMates","start_url":"/","display":"standalone","background_color":"#0d0a16","theme_color":"#100b20","description":"Discover titles and watch together."}
+{
+  "name": "CineMates",
+  "short_name": "CineMates",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0a16",
+  "theme_color": "#100b20",
+  "description": "Discover titles and watch together.",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
