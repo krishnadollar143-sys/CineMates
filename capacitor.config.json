@@ -1,0 +1,6 @@
+{
+  "appId": "com.cinemates.app",
+  "appName": "CineMates",
+  "webDir": "website",
+  "bundledWebRuntime": false
+}
