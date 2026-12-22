@@ -58,17 +58,16 @@ const server = http.createServer(async (req,res) => {
     }
     if (u.pathname === "/api/official-catalog") {
       const channels = [{id:"UCBOmfqgTZi7yDp4-3Lr_3lA",name:"Shemaroo Movies"},{id:"UCOF23vGxkbhN4wl7ROrgXsA",name:"Goldmines Bollywood"}];
+      const decode = value => String(value||"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+      const tag = (block,name) => { const start=block.indexOf("<"+name+">"); if(start<0)return ""; const from=start+name.length+2, end=block.indexOf("</"+name+">",from); return end<0?"":block.slice(from,end); };
       const feeds = await Promise.allSettled(channels.map(async c => {
-        const r = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id="+c.id,{headers:{"User-Agent":"CineMates/1.0","Accept":"application/atom+xml"},signal:AbortSignal.timeout(10000)});
-        if(!r.ok) throw new Error("Channel feed unavailable");
+        const r=await fetch("https://www.youtube.com/feeds/videos.xml?channel_id="+c.id,{headers:{"User-Agent":"CineMates/1.0","Accept":"application/atom+xml"},signal:AbortSignal.timeout(10000)});
+        if(!r.ok)throw new Error("Channel feed unavailable");
         const xml=await r.text();
-        return Array.from(xml.matchAll(/<entry>([\\s\\S]*?)<\\/entry>/g)).map(m=>{
-          const b=m[1], id=(b.match(/<yt:videoId>([^<]+)<\\/yt:videoId>/)||[])[1], title=(b.match(/<title>([\\s\\S]*?)<\\/title>/)||[])[1]||"";
-          return id?{id,title:title.replace(/&amp;/g,"&").replace(/&quot;/g,\'"\').replace(/&#39;/g,"\'"),channel:c.name,url:"https://www.youtube.com/watch?v="+id,thumbnail:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"}:null;
-        }).filter(v=>v && /full movie|full film|full hindi movie|full length/i.test(v.title));
+        return xml.split("<entry>").slice(1).map(part=>part.split("</entry>")[0]).map(block=>{const id=tag(block,"yt:videoId"),title=decode(tag(block,"title"));return id?{id,title,channel:c.name,url:"https://www.youtube.com/watch?v="+id,thumbnail:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"}:null;}).filter(v=>v && /full movie|full film|full hindi movie|full length/i.test(v.title));
       }));
       const results=feeds.flatMap(f=>f.status==="fulfilled"?f.value:[]).slice(0,40);
-      return send(res,200,{results,channels:channels.map(c=>c.name),notice:"Official studio channel uploads; YouTube determines individual embed availability."});
+      return send(res,200,{results,channels:channels.map(c=>c.name),notice:"Official studio channel uploads. YouTube determines individual embed availability."});
     }
     if (u.pathname === "/api/discover") {
       const type = String(u.searchParams.get("type") || "trending");
