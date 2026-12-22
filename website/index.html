@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b20"><meta name="robots" content="index,follow"><link rel="canonical" href="https://cinemates.example/"><meta property="og:title" content="CineMates — Watch Together"><meta property="og:description" content="Discover movies, anime and series, and watch together with friends."><meta name="description" content="Discover movies, anime and series, and watch together with friends on CineMates.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+<title>CineMates — Watch Together</title>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span>◈</span> CineMates</a>
+<nav><a href="#discover">Discover</a><a href="#free">Free films</a><a href="#together">Watch Together</a></nav>
+<button id="installBtn" class="quiet" hidden>Install app</button></header>
+<main>
+<section class="hero"><div class="hero-copy"><p class="eyebrow">YOUR MOVIE. YOUR PEOPLE.</p><h1>Good stories.<br><em>Better together.</em></h1><p class="hero-sub">Find your next favourite film, explore series and animation, then bring your people into the room.</p><a class="button" href="#discover">Explore titles <span>↗</span></a></div><div class="hero-art" aria-hidden="true"><div class="poster poster-a">CINEMA<br>AFTER DARK</div><div class="poster poster-b">STORIES<br>CONNECT US</div><div class="orb"></div></div></section>
+<section id="discover" class="section"><div class="section-head"><div><p class="eyebrow">THE COLLECTION</p><h2>Find something to watch</h2></div><form id="searchForm" class="search"><input id="query" placeholder="Search movies, anime, series…" autocomplete="off"><button class="button">Search</button></form></div>
+<div class="chips"><button data-genre="28">Action</button><button data-genre="35">Comedy</button><button data-genre="27">Horror</button><button data-genre="10749">Romance</button><button data-genre="878">Sci-Fi</button><button data-genre="16">Animation</button><button id="trendingBtn" class="active">Trending</button></div>
+<div id="status" class="status">Loading trending titles…</div><div id="catalog" class="catalog"></div></section>
+<section id="details" class="details hidden"></section>
+<section id="free" class="section free-section"><div class="section-head"><div><p class="eyebrow">OPEN COLLECTION</p><h2>Free & openly licensed films</h2><p class="muted">Check each item's rights and licence before sharing or using it.</p></div><form id="freeSearchForm" class="search"><input id="freeQuery" placeholder="Search open-collection films…" value="public domain film"><button id="freeBtn" class="outline">Find films</button></form></div><div id="freeResults" class="free-grid"></div></section>
+<section id="together" class="together"><div><p class="eyebrow">SAME MOMENT, DIFFERENT SCREENS</p><h2>Make it a movie night.</h2><p>Create a room and share its code with friends. Playback sync works with a shared supported video source; everyone must have lawful access to that source.</p></div><div class="room-box"><label for="nickname">Your name</label><input id="nickname" maxlength="24" placeholder="MovieFan"><button id="createRoom" class="button">Create a room</button><div class="join-row"><input id="roomCode" maxlength="6" placeholder="ROOM CODE"><button id="joinRoom" class="outline">Join</button></div><p id="roomMessage" class="status"></p></div></section>
+</main><footer><span>◈ CineMates</span><span>Discover together. Respect content rights.</span></footer>
+<script src="app.js"></script></body></html>
