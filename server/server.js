@@ -68,6 +68,16 @@ const server = http.createServer(async (req,res) => {
       ]);
       return send(res,200,{...d,videos:v.results || []});
     }
+    if (u.pathname === "/api/providers") {
+      const kind = u.searchParams.get("kind") === "tv" ? "tv" : "movie";
+      const id = String(u.searchParams.get("id") || "");
+      const region = String(u.searchParams.get("region") || "IN").toUpperCase();
+      if (!/^\\d{1,12}$/.test(id)) return send(res,400,{error:"A valid title ID is required."});
+      if (!/^[A-Z]{2}$/.test(region)) return send(res,400,{error:"Invalid region code."});
+      const data = await tmdb(`/${kind}/${id}/watch/providers`);
+      const availability = data.results?.[region] || null;
+      return send(res,200,{region,availability,source:"TMDB watch-provider data powered by JustWatch",attribution:"Streaming availability data by JustWatch via TMDB. Availability can change; confirm on the provider's site."});
+    }
     if (u.pathname === "/api/free-films") {
       const q = encodeURIComponent((u.searchParams.get("q") || "public domain film").slice(0,120));
       const ar = await fetch(`https://archive.org/advancedsearch.php?q=${q}+AND+mediatype%3Amovies&fl%5B%5D=identifier&fl%5B%5D=title&rows=24&page=1&output=json`);
