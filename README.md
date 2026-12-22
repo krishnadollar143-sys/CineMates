@@ -1,6 +1,6 @@
 # CineMates
 
-Responsive movie/series discovery website, PWA install support, room chat and basic shared-player synchronization, plus a Capacitor Android wrapper configuration.
+Responsive title discovery website with movie, series, anime and animation categories, TMDB metadata, India provider availability, open Creative Commons movie playback, local watchlist and resume progress, PWA install support, and Watch Together rooms.
 
 ## Run locally
 1. Install Node.js 20 or newer.
@@ -21,10 +21,14 @@ After installing Android Studio and its SDK:
 Then build a signed Android App Bundle in Android Studio. Play Store submission and review are separate.
 
 ## Important limitations before public launch
-- TMDB provides metadata, posters and trailers, not commercial movie streams.
+- TMDB provides metadata, posters, trailers and provider availability, not commercial movie streams. The provider panel links to official availability details.
+- The Open Movies section uses Wikimedia Commons video file metadata and filters for recognized CC BY / CC BY-SA / CC0 licence labels. Always inspect the source file page and preserve attribution. The Archive section is discovery only; unverified files cannot be played inside CineMates.
+- Watchlist and continue-watching progress are local to the browser. There are no registered accounts or cross-device sync in this version.
+- TV season and episode metadata is available, but full season playback requires an authorized video source.
 - Internet Archive search results are not automatically rights-cleared. Verify each item's licence and distribution rights before embedding or redistributing.
 - Watch rooms currently use in-memory state and polling; they reset when the server restarts and need a persistent production backend, authentication, abuse controls and secure transport before public use.
 - For friends on different networks, deploy the Node server on HTTPS hosting and configure a real domain. Localhost is not public.
+- Privacy and terms prototype pages are included and require legal review before commercial launch.
 - PWA install support is included. The Android wrapper is a source configuration; an APK/AAB has not been built or signed in this package.
 - Rotate the previously exposed TMDB token. Keep the replacement only in server environment variables, never in browser JavaScript.
 
