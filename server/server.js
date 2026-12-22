@@ -91,6 +91,12 @@ const server = http.createServer(async (req,res) => {
       ]);
       return send(res,200,{...d,videos:v.results || []});
     }
+    if (u.pathname === "/api/season") {
+      const id=String(u.searchParams.get("id")||""), season=String(u.searchParams.get("season")||"");
+      if (!/^\d{1,12}$/.test(id) || !/^\d{1,3}$/.test(season)) return send(res,400,{error:"Invalid series or season."});
+      const language=u.searchParams.get("language")==="hi-IN"?"hi-IN":"en-US";
+      return send(res,200,await tmdb("/tv/"+id+"/season/"+season+"?language="+language));
+    }
     if (u.pathname === "/api/providers") {
       const kind = u.searchParams.get("kind") === "tv" ? "tv" : "movie";
       const id = String(u.searchParams.get("id") || "");
