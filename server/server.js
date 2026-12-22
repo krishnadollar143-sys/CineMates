@@ -47,6 +47,28 @@ const server = http.createServer(async (req,res) => {
       const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>${base}/player.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url></urlset>`;
       return send(res,200,body,"application/xml; charset=utf-8");
     }
+    if (u.pathname === "/api/discover") {
+      const type = String(u.searchParams.get("type") || "trending");
+      const language = u.searchParams.get("language") === "hi-IN" ? "hi-IN" : "en-US";
+      const original = String(u.searchParams.get("original_language") || "");
+      const page = Math.max(1, Math.min(500, Number(u.searchParams.get("page") || 1)));
+      const safeOriginal = /^[a-z]{2}$/.test(original) ? original : "";
+      const base = "include_adult=false&language="+language+"&page="+page+"&sort_by=popularity.desc";
+      const lang = safeOriginal ? "&with_original_language="+safeOriginal : "";
+      let data;
+      if (type === "trending") data = await tmdb("/trending/all/week?language="+language+"&page="+page);
+      else if (type === "popular" || type === "top_rated") {
+        const suffix = type === "popular" ? "popular" : "top_rated";
+        const [m,t] = await Promise.all([tmdb("/movie/"+suffix+"?language="+language+"&page="+page),tmdb("/tv/"+suffix+"?language="+language+"&page="+page)]);
+        data = {...m,results:[...(m.results||[]).map(x=>({...x,media_type:"movie"})),...(t.results||[]).map(x=>({...x,media_type:"tv"}))].sort((a,b)=>type==="popular"?(b.popularity||0)-(a.popularity||0):(b.vote_average||0)-(a.vote_average||0))};
+      } else if (["movie","tv","anime","animation","documentary"].includes(type)) {
+        const paths = type === "movie" ? ["/discover/movie?"+base+lang] : type === "tv" ? ["/discover/tv?"+base+lang] : type === "anime" ? ["/discover/tv?"+base+"&with_genres=16&with_original_language=ja"] : type === "animation" ? ["/discover/movie?"+base+"&with_genres=16"+lang,"/discover/tv?"+base+"&with_genres=16"+lang] : ["/discover/movie?"+base+"&with_genres=99"+lang,"/discover/tv?"+base+"&with_genres=99"+lang];
+        const responses = await Promise.all(paths.map(p=>tmdb(p)));
+        data = {...(responses[0]||{}),results:responses.flatMap((x,i)=>(x.results||[]).map(v=>({...v,media_type:paths[i].includes("/tv?")?"tv":"movie"}))).sort((a,b)=>(b.popularity||0)-(a.popularity||0))};
+      } else return send(res,400,{error:"Unsupported discovery category."});
+      if (safeOriginal && ["popular","top_rated","trending"].includes(type)) data.results=(data.results||[]).filter(x=>x.original_language===safeOriginal);
+      return send(res,200,data);
+    }
     if (u.pathname === "/api/search") {
       const q = u.searchParams.get("q") || "";
       if (!q.trim()) return send(res,400,{error:"Enter a title to search."});
@@ -60,8 +82,9 @@ const server = http.createServer(async (req,res) => {
     if (u.pathname === "/api/genre") { const language = u.searchParams.get("language") === "hi-IN" ? "hi-IN" : "en-US"; const original = u.searchParams.get("original_language") || ""; return send(res,200,await tmdb("/discover/movie?include_adult=false&language="+language+"&sort_by=popularity.desc&with_genres="+encodeURIComponent(u.searchParams.get("id")||"")+(original?"&with_original_language="+encodeURIComponent(original):""))); }
     if (u.pathname === "/api/details") {
       const kind = u.searchParams.get("kind") === "tv" ? "tv" : "movie";
-      const id = encodeURIComponent(u.searchParams.get("id") || "");
-      if (!id) return send(res,400,{error:"Missing title ID."});
+      const rawId = String(u.searchParams.get("id") || "");
+      if (!/^\\d{1,12}$/.test(rawId)) return send(res,400,{error:"A valid title ID is required."});
+      const id = rawId;
       const [d,v] = await Promise.all([
         tmdb(`/${kind}/${id}?append_to_response=credits&language=en-US`),
         tmdb(`/${kind}/${id}/videos?language=en-US`)
@@ -105,7 +128,7 @@ const server = http.createServer(async (req,res) => {
       const c=String(b.code||"").toUpperCase(), room=roomFor(c);
       if (!room) return send(res,404,{error:"Room not found. Create a new room."});
       if (u.pathname === "/api/join") return send(res,200,{ok:true});
-      const ev={id:room.seq++,at:Date.now(),nickname:String(b.nickname||"Guest").replace(/[<>]/g,"").slice(0,24)||"Guest"};
+      const ev={id:room.seq++,at:Date.now(),senderId:String(b.senderId||"").slice(0,80),nickname:String(b.nickname||"Guest").replace(/[<>]/g,"").slice(0,24)||"Guest"};
       if (u.pathname === "/api/chat") {
         ev.type="chat"; ev.message=String(b.message||"").trim().slice(0,300);
         if(!ev.message) return send(res,400,{error:"Message is empty."});
